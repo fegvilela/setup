@@ -166,6 +166,9 @@ export NVM_DIR="/Users/<YOUR-USERNAME>/.nvm"
 # Tell homebrew to not autoupdate every single time I run it (just once a week).
 export HOMEBREW_AUTO_UPDATE_SECS=604800
 
+# For non-admin
+export HOMEBREW_CASK_OPTS="--appdir=~/Applications"
+
 ### bat stuff #####
 ## function for git
 batdiff() {
