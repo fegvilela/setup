@@ -1,46 +1,108 @@
-## para git
-alias ga="git add .
-        git status"
+## git
+alias ga="git add ."
 alias gcm="git commit -m "$1""
 alias gpl="git pull"
 alias gps="git push"
 alias gl="git log"
 alias gch="git checkout"
 alias gs="git status"
+alias glos="git log --oneline --stat"
+# ---------------------------
 
-## para yarn
-alias ys="yarn start"
-alias yl="yarn lint"
-alias yi="yarn install"
-alias ya="yarn add "
-alias yr="yarn remove "
 
-## para diretorios
-alias my="p && cd my"
-alias co="p && cd cosm"
-alias p="cd $HOME/Documents/projects"
-alias cc="p && cd caju-code"
+## terminal config
+alias zshrc="vi ~/.zshrc"
+alias aliases="vi ~/.aliases"
+alias funcs="vi ~/.funcs"
+alias ghostty:c="vi ~/Library/'Application Support'/com.mitchellh.ghostty/config"
 
-## para programas
+## programas
 alias c="code ."
+alias z="zed ."
+alias claudep='CLAUDE_CONFIG_DIR=~/.claude-personal claude "/color orange"'
+alias claudew='CLAUDE_CONFIG_DIR=~/.claude-work claude "/color cyan"'
+alias claudel='CLAUDE_CONFIG_DIR=~/.claude-luh claude "/color purple"'
 
-## para python
+## diretorios
+export PROJ_DIR="$HOME/Documents/projects"
+export CAJU_CODE_DIR="$PROJ_DIR/caju-code"
+export MY_DIR="$PROJ_DIR/my"
+# ---------------------------
+alias my="cd $PROJ_DIR/my"
+alias co="cd $PROJ_DIR/cosm" #TODO: add repo name
+alias p="cd $PROJ_DIR"
+alias cc="cd $CAJU_CODE_DIR"
+alias vip="cd $CAJU_CODE_DIR/viper"
+alias pos="cd $MY_DIR/study/pos"
+
+## python
 alias venv:a="source .venv/bin/activate"
 alias venv:d="deactivate"
 alias venv:c="python3 -m venv .venv && source .venv/bin/activate && pip install pip --upgrade"
-
+# -----------------------------
 
 ## misc
-alias zsh="vi ~/.zshrc"
-alias tree="ls -R | grep ":$" | sed -e 's/:$//' -e 's/[^-][^\/]*\//--/g' -e 's/^/   /' -e 's/-/|/'"
-alias tree:f="find . | sed -e \"s/[^-][^\/]*\// |/g\" -e \"s/|\([^ ]\)/|-\1/\""
-alias pip="pip3"
+# eza trees — extra args pass through, e.g. `tree -L 2`, `tree:d -a src`
+# _EZA_TREE_IGNORE is read at run time: empty it to show the ignored entries,
+# e.g. one-off `_EZA_TREE_IGNORE= tree:d2`, or `tree:all` / `tree:all2`.
+_EZA_TREE_IGNORE='.git|node_modules|.venv|venv|__pycache__|.mypy_cache|.pytest_cache|.ruff_cache|.DS_Store'
+_eza_tree() {
+  if (( ${@[(Ie)--help]} )); then
+    command cat <<EOF
+eza tree aliases (from ~/.aliases)
 
-## para docker
+  tree      [path] [eza opts]   folders only
+  tree:d    [path] [eza opts]   folders + files (folders first)
+  tree:l    [path] [eza opts]   folders + files with size/date
+  tree:all  [path] [eza opts]   everything: hidden files, nothing ignored
+
+  Depth-limited variants (2-5), e.g.:
+    tree2 .. tree5    tree:d2 .. tree:d5    tree:l2 .. tree:l5    tree:all2 .. tree:all5
+
+  Extra options pass through to eza, e.g.:
+    tree -L 3 src       custom depth
+    tree:d -a           include hidden files
+    tree:l2 --git       add a git status column
+
+  Ignored entries (_EZA_TREE_IGNORE):
+    ${_EZA_TREE_IGNORE:-<empty: nothing ignored>}
+  Show them once:       _EZA_TREE_IGNORE= tree:d2
+  Show for the session: _EZA_TREE_IGNORE=
+
+  Full eza options: eza --help
+EOF
+    return 0
+  fi
+  local -a ignore=()
+  [[ -n $_EZA_TREE_IGNORE ]] && ignore=(-I "$_EZA_TREE_IGNORE")
+  eza --tree --icons --color=auto "${ignore[@]}" "$@"
+}
+alias tree="_eza_tree --only-dirs"                                                          # dirs only
+alias tree:d="_eza_tree --group-directories-first"                                          # dirs + files
+alias tree:l="_eza_tree --long --no-user --no-permissions --group-directories-first"         # + size/date
+alias tree:all="_EZA_TREE_IGNORE= _eza_tree -a --group-directories-first"                   # everything, hidden too
+# depth-limited variants: tree2..tree5, tree:d2.., tree:l2.., tree:all2..
+for _n in 2 3 4 5; do
+  alias tree$_n="tree -L $_n" tree:d$_n="tree:d -L $_n" tree:l$_n="tree:l -L $_n" tree:all$_n="tree:all -L $_n"
+done
+unset _n
+alias pip="pip3"
+# -----------------------------
+
+
+## system settings
+alias sleep:d="sudo pmset -a disablesleep 1" # disable MacOS sleep
+alias sleep:a="sudo pmset -a disablesleep 0" # enable MacOS sleep
+
+## docker
 alias up="docker compose up"
 alias down="docker compose down"
-alias docker-clean="docker stop $(docker ps -a -q) && docker rm $(docker ps -a -q) && docker rmi $(docker images -a -q) --force"
+### the following alias isnt working properly, it causes the terminal to delay
+## alias docker-clean="docker stop $(docker ps -a -q) && docker rm $(docker ps -a -q) && docker rmi $(docker images -a -q) --force"
 
-
+### bat stuff #####
+alias bathelp='bat --plain --language=help'
+alias kkk='vim $(fzf --preview="bat --color=always {}")'
 alias cat='bat --paging=never'
+# -----------------------------
 

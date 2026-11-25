@@ -30,10 +30,6 @@
   insteadOf = "gh:"
   pushInsteadOf = "github:"
   pushInsteadOf = "git://github.com/"
-[url "git@github.com:millermedeiros/"]
-  insteadOf = "mm:"
-[url "git@github.com:mout/"]
-  insteadOf = "mout:"
 [core]
   excludesfile = ~/.gitignore_global
   ; setting the editor fixes git commit bug http://tooky.co.uk/2010/04/08/there-was-a-problem-with-the-editor-vi-git-on-mac-os-x.html

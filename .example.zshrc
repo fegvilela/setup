@@ -1,20 +1,20 @@
 # If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
+# export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 
-# Path to your oh-my-zsh installation.
+# Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
 # Set name of the theme to load --- if set to "random", it will
-# load a random theme each time oh-my-zsh is loaded, in which case,
+# load a random theme each time Oh My Zsh is loaded, in which case,
 # to know which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-ZSH_THEME="random"
+ZSH_THEME="robbyrussell"
 
 # Set list of themes to pick from when loading at random
 # Setting this variable when ZSH_THEME=random will cause zsh to load
 # a theme from this variable instead of looking in $ZSH/themes/
 # If set to an empty array, this variable will have no effect.
-ZSH_THEME_RANDOM_CANDIDATES=("robbyrussell" "agnoster" "fox" "amuse" "aussiegeek" "candy" "darkblood" "funky" "jonathan" "nicoulaj" "wedisagree" "xiong-chiamiov-plus")
+# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
 
 # Uncomment the following line to use case-sensitive completion.
 # CASE_SENSITIVE="true"
@@ -23,14 +23,13 @@ ZSH_THEME_RANDOM_CANDIDATES=("robbyrussell" "agnoster" "fox" "amuse" "aussiegeek
 # Case-sensitive completion must be off. _ and - will be interchangeable.
 # HYPHEN_INSENSITIVE="true"
 
-# Uncomment the following line to disable bi-weekly auto-update checks.
-# DISABLE_AUTO_UPDATE="true"
-
-# Uncomment the following line to automatically update without prompting.
-# DISABLE_UPDATE_PROMPT="true"
+# Uncomment one of the following lines to change the auto-update behavior
+# zstyle ':omz:update' mode disabled  # disable automatic updates
+# zstyle ':omz:update' mode auto      # update automatically without asking
+# zstyle ':omz:update' mode reminder  # just remind me to update when it's time
 
 # Uncomment the following line to change how often to auto-update (in days).
-# export UPDATE_ZSH_DAYS=13
+# zstyle ':omz:update' frequency 13
 
 # Uncomment the following line if pasting URLs and other text is messed up.
 # DISABLE_MAGIC_FUNCTIONS="true"
@@ -42,11 +41,12 @@ ZSH_THEME_RANDOM_CANDIDATES=("robbyrussell" "agnoster" "fox" "amuse" "aussiegeek
 # DISABLE_AUTO_TITLE="true"
 
 # Uncomment the following line to enable command auto-correction.
-ENABLE_CORRECTION="false"
+# ENABLE_CORRECTION="true"
 
 # Uncomment the following line to display red dots whilst waiting for completion.
-# Caution: this setting can cause issues with multiline prompts (zsh 5.7.1 and newer seem to work)
-# See https://github.com/ohmyzsh/ohmyzsh/issues/5765
+# You can also set it to another string to have that shown instead of the default red dots.
+# e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
+# Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
 # COMPLETION_WAITING_DOTS="true"
 
 # Uncomment the following line if you want to disable marking untracked files
@@ -64,30 +64,17 @@ ENABLE_CORRECTION="false"
 
 # Would you like to use another custom folder than $ZSH/custom?
 # ZSH_CUSTOM=/path/to/new-custom-folder
-# activate syntax highlighting
-source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-# activate autosuggest
-source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+
 # Which plugins would you like to load?
 # Standard plugins can be found in $ZSH/plugins/
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(
-  git
-  dotenv
-  docker
-  docker-compose
-  virtualenv
-  kubectl
-)
-
-# POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(status root_indicator background_jobs history time virtualenv)
-# export VIRTUAL_ENV_DISABLE_PROMPT=1
-
-function virtualenv_info {
-  [ $VIRTUAL_ENV ] && echo '('$(basename $VIRTUAL_ENV)') '
-}
+plugins=(git
+         zsh-autosuggestions
+         zsh-syntax-highlighting
+         # zsh-history-substring-search
+        )
 
 source $ZSH/oh-my-zsh.sh
 
@@ -102,89 +89,113 @@ source $ZSH/oh-my-zsh.sh
 # if [[ -n $SSH_CONNECTION ]]; then
 #   export EDITOR='vim'
 # else
-#   export EDITOR='mvim'
+#   export EDITOR='nvim'
 # fi
 
 # Compilation flags
-# export ARCHFLAGS="-arch x86_64"
+# export ARCHFLAGS="-arch $(uname -m)"
 
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
+# Set personal aliases, overriding those provided by Oh My Zsh libs,
+# plugins, and themes. Aliases can be placed here, though Oh My Zsh
+# users are encouraged to define aliases within a top-level file in
+# the $ZSH_CUSTOM folder, with .zsh extension. Examples:
+# - $ZSH_CUSTOM/aliases.zsh
+# - $ZSH_CUSTOM/macos.zsh
 # For a full list of active aliases, run `alias`.
 #
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
-##### ALIAS ####
 
-# Include alias file (if present) containing aliases for ssh, etc.
+######################
+# AUTO COMPLETION
+#
+# kubectl completion carregado de forma lazy (sem travar inicialização)
+command -v kubectl &>/dev/null && source <(kubectl completion zsh)
+# nvm completion
+export NVM_DIR="$HOME/.nvm"
+[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && source "/opt/homebrew/opt/nvm/nvm.sh"
+[ -s "/usr/local/opt/nvm/etc/bash_completion.d/nvm" ] && source "/usr/local/opt/nvm/etc/bash_completion.d/nvm" # This loads nvm bash_completion
+# general Homebrew Zsh completions
+fpath+=/opt/homebrew/share/zsh/site-functions
+autoload -Uz compinit && compinit
+
+
+
+#####################
+# ALIAS AND FUNCTIONS
+#
+# Include alias file (if present) containing aliases and functions for ssh, etc.
 if [ -f ~/.aliases ]; then
   source ~/.aliases
 fi
 
-#######################################################################
+if [ -f ~/.funcs ]; then
+  source ~/.funcs
+fi
 
-# ### Added by Zinit's installer
-# if [[ ! -f $HOME/.zinit/bin/zi.zsh ]]; then
-#     print -P "%F{33}▓▒░ %F{220}Installing %F{33}DHARMA%F{220} Initiative Plugin Manager (%F{33}zdharma/zinit%F{220})…%f"
-#     command mkdir -p "$HOME/.zinit" && command chmod g-rwX "$HOME/.zinit"
-#     command git clone https://github.com/zdharma/zinit "$HOME/.zinit/bin" && \
-#         print -P "%F{33}▓▒░ %F{34}Installation successful.%f%b" || \
-#         print -P "%F{160}▓▒░ The clone has failed.%f%b"
-# fi
-
-# source "$HOME/.zinit/bin/zi.zsh"
-# autoload -Uz _zinit
-# (( ${+_comps} )) && _comps[zinit]=_zinit
-
-# # Load a few important annexes, without Turbo
-# # (this is currently required for annexes)
-# zinit light-mode for \
-#     zinit-zsh/z-a-rust \
-#     zinit-zsh/z-a-as-monitor \
-#     zinit-zsh/z-a-patch-dl \
-#     zinit-zsh/z-a-bin-gem-node
-
-# ### End of Zinit's installer chunk
-
-# zinit light zdharma/fast-syntax-highlighting
-# zinit light zsh-users/zsh-autosuggestions
-# zinit light zsh-users/zsh-completions
-
-# Created by pipx on 2021-08-16 16:13:41
-#export PATH="$PATH:/Users/fegvilela/.local/bin"
-
-# {mark} Homebrew PATH
-export PATH="/opt/homebrew/bin:$PATH"
-
-export NVM_DIR="/Users/<YOUR-USERNAME>/.nvm"
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && source "/opt/homebrew/opt/nvm/nvm.sh"
-[ -s "/usr/local/opt/nvm/etc/bash_completion.d/nvm" ] && source "/usr/local/opt/nvm/etc/bash_completion.d/nvm" # This loads nvm bash_comp
-
+###################
+# HOMEBREW
+#
 # Tell homebrew to not autoupdate every single time I run it (just once a week).
 export HOMEBREW_AUTO_UPDATE_SECS=604800
 
-### bat stuff #####
-## function for git
-batdiff() {
-  git diff --name-only --diff-filter=d | xargs bat --diff --color=always
-}
-# in your .bashrc/.zshrc/*rc
-alias bathelp='bat --plain --language=help'
-# help() {
-#     "$@" --help 2>&1 | bathelp
-# }
-# alias -g -- -h='-h 2>&1 | bat --language=help --style=plain'
-# alias -g -- --help='--help 2>&1 | bat --language=help --style=plain'
-
-# Add Visual Studio Code (code)
+###################
+# VSCODE
+#
+# Add Visual Studio Code CLI (code)
 export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
 
-# zsh-history-substring-search setup
-# Allow history search via up/down keys.
-source $(brew --prefix)/share/zsh-history-substring-search/zsh-history-substring-search.zsh
-bindkey "^[[A" history-substring-search-up
-bindkey "^[[B" history-substring-search-down
+####################
+# FZF
+#
+# ## enable fzf ctrl+r hotkey
+source <(fzf --zsh)
+# NOTE: I didn't find ~/.fzf.zsh in my mac mini system
+[ -f ~/.fzf.zsh ] && source $HOME/.fzf.zsh
 
+####################
+# PNPM
+#
+export PNPM_HOME="$HOME/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
+
+###################
+# PYENV
+#
+export PYENV_ROOT="$HOME/.pyenv"
+[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+eval "$(pyenv init - zsh)"
+# after brew install openssl@3 readline sqlite3 xz tcl-tk@8 libb2 zstd zlib pkgconfig
+export LDFLAGS="-L/opt/homebrew/opt/zlib/lib"
+export CPPFLAGS="-I/opt/homebrew/opt/zlib/include"
+export PKG_CONFIG_PATH="/opt/homebrew/opt/zlib/lib/pkgconfig"
+
+####################
+# LLM
+## context7 plugin
+export CONTEXT7_API_KEY=<ADD_KEY> #TODO: add key
+
+
+####################
+# STARSHIP THEME
+#
+eval "$(starship init zsh)"
+
+
+#####################
+# SUBSTRING HISTORY SEARCH
+#
+# zsh history substring plugin enable
+source $(brew --prefix)/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+# Bind Up/Down arrows to the search function
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
+bindkey "$terminfo[kcuu1]" history-substring-search-up
+bindkey "$terminfo[kcud1]" history-substring-search-down
+# Optional: Case-insensitive search
+zsh_history_substring_search_ignore_case=true

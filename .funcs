@@ -1,0 +1,180 @@
+## GIT ###
+#
+# git ignore
+function gi() {
+    curl -sLw "\n" "https://www.toptal.com/developers/gitignore/api/$@"
+}
+# do a git release cherry-pick
+grel() {
+    local source_branch="" since="" until="" release_branch="" base_branch="main" interactive=false theirs=false author="fernanda.vilela@cosm.com"
+
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        -f|--from)    source_branch="$2"; shift 2 ;;
+        -s|--since)   since="$2";         shift 2 ;;
+        -u|--until)   until="$2";         shift 2 ;;
+        -r|--release) release_branch="$2"; shift 2 ;;
+        -b|--base)    base_branch="$2";   shift 2 ;;
+        -i|--interactive) interactive=true; shift ;;
+        -t|--theirs) theirs=true; shift ;;
+        -a|--author) author="$2"; shift 2 ;;
+        -h|--help)
+          echo "Usage: grel [options]"
+          echo "  -f, --from    <branch>  Source branch (default: current)"
+          echo "  -s, --since   <date>    Start date, e.g. 2026-06-01"
+          echo "  -u, --until   <date>    End date,   e.g. 2026-06-22"
+          echo "  -r, --release <name>    New release branch name (required)"
+          echo "  -b, --base    <branch>  Base branch (default: main)"
+          echo "  -i, --interactive       Prompt before each commit"
+          echo "  -t, --theirs           Auto-resolve conflicts using 'theirs' strategy"
+          echo "  -a, --author  <email>  Filter by author (default: fernanda.vilela@cosm.com)"
+          return 0 ;;
+        *) echo "Unknown option: $1"; return 1 ;;
+      esac
+    done
+
+    if [[ -z "$release_branch" ]]; then
+      echo "Error: --release <branch-name> is required"; return 1
+    fi
+    if [[ -z "$since" && -z "$until" && -z "$source_branch" ]]; then
+      echo "Error: provide at least one of --from, --since, or --until"; return 1
+    fi
+
+    [[ -z "$source_branch" ]] && source_branch=$(git rev-parse --abbrev-ref HEAD)
+
+    local log_args=("--no-merges" "--reverse")
+    [[ -n "$since" ]] && log_args+=("--since=$since")
+    [[ -n "$until" ]] && log_args+=("--until=$until")
+    [[ -n "$author" ]] && log_args+=("--author=$author")
+    log_args+=("$source_branch")
+
+    local commits
+    commits=$(git log --format="%H" "${log_args[@]}")
+
+    if [[ -z "$commits" ]]; then
+      echo "No commits found matching the criteria."; return 1
+    fi
+
+    local count
+    count=$(echo "$commits" | wc -l | tr -d ' ')
+    echo "Commits to cherry-pick (oldest → newest):"
+    git log --format="%h %ci %s" "${log_args[@]}"
+    echo ""
+    echo -n "Cherry-pick $count commit(s) from '$source_branch' onto new branch '$release_branch' (based on '$base_branch')? [y/N] "
+    read -r confirm </dev/tty
+    [[ "$confirm" != "y" && "$confirm" != "Y" ]] && echo "Aborted." && return 0
+
+    git checkout -b "$release_branch" "$base_branch" || return 1
+
+    while IFS= read -r hash; do
+      if $interactive; then
+        echo ""
+        echo "--- $(git log --format="%h %ci %s" -1 "$hash") ---"
+        git show --stat "$hash" | tail -n +6
+        echo -n "Cherry-pick this commit? [Y/n] "
+        read -r yn </dev/tty
+        [[ "$yn" == "n" || "$yn" == "N" ]] && echo "Skipped." && continue
+      fi
+      echo "→ cherry-picking $hash"
+      if ! git cherry-pick "$hash"; then
+        if $theirs; then
+          echo "  conflict — retrying with -Xtheirs"
+          git cherry-pick --abort 2>/dev/null
+          if ! git cherry-pick -Xtheirs "$hash"; then
+            echo "  still failed on $hash after -Xtheirs. Resolve it, then run:"
+            echo "    git cherry-pick --continue"
+            echo "  Or abort: git cherry-pick --abort && git checkout -"
+            return 1
+          fi
+        else
+          echo ""
+          echo "Conflict on $hash. Resolve it, then run:"
+          echo "  git cherry-pick --continue"
+          echo "Or abort with:"
+          echo "  git cherry-pick --abort && git checkout -"
+          return 1
+        fi
+      fi
+    done <<< "$commits"
+
+    echo ""
+    echo "Done — $count commit(s) cherry-picked onto '$release_branch'."
+}
+
+## PYTHON ###
+#
+function venv_check() {
+    if [ -n "$VIRTUAL_ENV" ]; then
+        echo "✅ Virtualenv: $(basename $VIRTUAL_ENV)"
+    else
+        echo "❌ Virtualenv"
+    fi
+}
+
+## BAT ###
+#
+# function for git
+function batdiff() {
+  git diff --name-only --diff-filter=d | xargs bat --diff --color=always
+}
+
+## MISC ###
+#
+## fzf + cat + bat
+function fcat(){
+  fzf --preview 'bat --color=always {}' | xargs cat
+}
+# -----------------------------
+# customize ls command
+# oh-my-zsh sets `alias ls='ls -G'`; aliases expand at function-definition time,
+# so `cd` below would call `ls -G -a`, and -G means --grid in eza.
+unalias ls 2>/dev/null
+# eza long view, split into 2 columns when it fits the terminal width
+function ls() {
+  if ! command -v eza >/dev/null 2>&1; then
+    command ls -F "$@"; return
+  fi
+  setopt localoptions extendedglob
+  local -a opts=(-l -h --no-user --no-permissions --icons --group-directories-first)
+
+  # piped, several paths, or tree/recursive: plain single column
+  local -a paths=(${@:#-*})
+  if [[ ! -t 1 ]] || (( ${#paths} > 1 )) || [[ " $* " == *" -"[^-]#[RT]* || " $* " == *--(recurse|tree)* ]]; then
+    eza "${opts[@]}" --color=auto "$@"; return
+  fi
+
+  local -a lines=("${(@f)$(eza "${opts[@]}" --color=always "$@")}")
+  local header=${lines[1]}
+  local -a rows=("${(@)lines[2,-1]}")
+  local n=${#rows} half=$(( (${#rows} + 1) / 2 ))
+
+  # visible width of each row (strip ANSI, count display columns)
+  local -a w; local r max=0 plain
+  for r in "${rows[@]}"; do
+    plain=${r//$'\e'\[[0-9;]#m/}
+    w+=(${(m)#plain}); (( w[-1] > max )) && max=${w[-1]}
+  done
+  plain=${header//$'\e'\[[0-9;]#m/}
+  local hw=${(m)#plain}; (( hw > max )) && max=$hw
+
+  local gap=10
+  if (( n < 16 || 2 * max + gap > ${COLUMNS:-80} )); then
+    print -r -- "${(@F)lines}"; return
+  fi
+
+  local i
+  print -r -- "$header${(l:max - hw + gap:: :)}$header"
+  for (( i = 1; i <= half; i++ )); do
+    if (( i + half <= n )); then
+      print -r -- "${rows[i]}${(l:max - w[i] + gap:: :)}${rows[i+half]}"
+    else
+      print -r -- "${rows[i]}"
+    fi
+  done
+}
+
+# customize cd command
+function cd() {
+    builtin cd "$@" && ls -a
+}
+

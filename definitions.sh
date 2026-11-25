@@ -1,8 +1,14 @@
 # Dock icon size of 36 pixels.
-defaults write com.apple.dock tilesize -int 38 && killall Dock
+defaults write com.apple.dock tilesize -int 46 && killall Dock
 
 # Put the Dock on the right of the screen
 defaults write com.apple.dock orientation -string right && killall Dock
+
+# Enable magnification (yes or no)
+defaults write com.apple.dock magnification -boolean yes && killall Dock
+
+# Set the magnification size (integer, typically 1-3)
+defaults write com.apple.dock largesize -integer 2  && killall Dock
 
 #Autohide the Dock when the mouse is out
 defaults write com.apple.dock autohide -bool true && killall Dock
@@ -25,7 +31,7 @@ defaults write NSGlobalDomain NSRecentDocumentsLimit 0
 defaults write -g NSNavRecentPlacesLimit -int 0
 
 # Set the menu bar to turn black in dark mode
-# defaults write com.apple.universalaccess reduceTransparency 1
+defaults write com.apple.universalaccess reduceTransparency 1
 
 # Set location to save screenshots
 mkdir ~/Desktop/Screenshots/
